@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Prompt Studio | سازنده پرامپت موشن</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#293952;--text:#edf4ff;--muted:#9eb0c8;--accent:#55dbc4;--accent2:#8b9cff;--danger:#ff8c9a;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#18304a 0,transparent 36%),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+.wrap{max-width:1050px;margin:auto;padding:26px 18px 70px}.hero{padding:24px 4px 20px}.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:.04em}.hero h1{font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.35;margin:8px 0}.hero p{color:var(--muted);max-width:780px;margin:8px 0}
+.progress{height:7px;background:#1e2d43;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.25s}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.stepdot{border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:.82rem}.stepdot.active{background:#173b43;border-color:var(--accent);color:var(--accent)}
+.panel{background:linear-gradient(145deg,rgba(20,33,53,.98),rgba(15,25,42,.98));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3vw,26px);box-shadow:0 16px 50px #0002}
+h2{font-size:1.35rem;margin:0 0 5px}h3{font-size:1rem;margin:22px 0 8px;color:#cfe1f8}.hint{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-weight:600;margin-bottom:6px;font-size:.93rem}.req{color:var(--accent)}input,select,textarea{width:100%;background:#0b1525;border:1px solid #344760;border-radius:11px;padding:11px 12px;color:var(--text);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #55dbc422}textarea{min-height:95px;resize:vertical}input::placeholder,textarea::placeholder{color:#71849e}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{display:flex;gap:9px;align-items:flex-start;background:#0d192a;border:1px solid #2c405b;border-radius:12px;padding:10px;font-size:.9rem}.choice input{width:auto;margin-top:7px;accent-color:var(--accent)}.choice span{display:block}.choice small{color:var(--muted);display:block;line-height:1.5}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:10px 19px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:#08201e}.secondary{background:#23344d;color:var(--text);border:1px solid #3b506b}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.note{border-right:3px solid var(--accent2);background:#17243a;padding:10px 13px;border-radius:8px;color:#c7d5e8;font-size:.88rem;margin:15px 0}
+.asset{border:1px solid var(--line);background:#0d192a;border-radius:13px;padding:13px;margin:10px 0}.assethead{display:flex;justify-content:space-between;align-items:center;gap:8px}.assetgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}.smallbtn{background:#26364d;color:#dce9f8;border:1px solid #40536c;border-radius:9px;padding:5px 10px;font:inherit;cursor:pointer}
+.preview{white-space:pre-wrap;overflow:auto;max-height:55vh;background:#07101d;border:1px solid #2a3d56;padding:15px;border-radius:12px;direction:rtl;font-size:.88rem}
+.hidden{display:none!important}.footer{color:#71849e;text-align:center;font-size:.8rem;margin-top:24px}
+@media(max-width:650px){.grid,.checks,.assetgrid{grid-template-columns:1fr}.wrap{padding:15px 12px 45px}.steps{gap:5px}.stepdot{font-size:.75rem;padding:5px 8px}}
+
+.tabs{display:flex;gap:8px;margin:8px 0 20px;flex-wrap:wrap}
+.tabbtn{background:#17243a;color:#aebfd5;border:1px solid #344760;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.tabbtn.active{background:#173b43;color:var(--accent);border-color:var(--accent)}
+.library-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.library-tools{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:16px 0}
+.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.prompt-card{background:#0d192a;border:1px solid #2c405b;border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.prompt-card h3{margin:0;color:#eaf3ff}
+.prompt-card p{margin:0;color:var(--muted);font-size:.88rem}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:.75rem;color:#b9d1e8;background:#1a2a40;border:1px solid #344760;border-radius:999px;padding:2px 9px}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:7px}
+.card-actions button{font-size:.82rem}
+.library-form{margin-top:16px}
+.library-form textarea{min-height:145px}
+.db-status{font-size:.8rem;color:var(--muted);margin-top:8px}
+.empty-state{border:1px dashed #40536c;border-radius:14px;padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}
+@media(max-width:650px){.library-tools,.library-grid{grid-template-columns:1fr}.library-head .btn{width:100%}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">MOTION PROMPT STUDIO · نسخه مستقل و فارسی</div>
+<h1>سازنده پرامپت موشن‌گرافیک و انیمیشن</h1>
+<p>اطلاعات پروژه را مرحله‌به‌مرحله وارد کن؛ در پایان یک پرامپت دقیق و قابل‌کپی می‌گیری که مدل هوش مصنوعی را مجبور می‌کند ابتدا کانسپت، استوری‌بورد، کیت طراحی و برنامه صدا را ارائه دهد و فقط بعد از تأیید تو سراغ کدنویسی برود.</p>
+<div class="note">فیلدهای ستاره‌دار ضروری‌اند. اگر جزئیات را نمی‌دانی، خالی بگذار تا مدل پیشنهاد بدهد. برای تصاویر می‌توانی چند لینک و توضیح اضافه کنی.</div>
+</header>
+<div class="tabs" role="tablist" aria-label="بخش‌های استودیو">
+<button class="tabbtn active" id="tabWizard" type="button">ساخت پرامپت</button>
+<button class="tabbtn" id="tabLibrary" type="button">کتابخانه سبک‌ها، Skillها و پرامپت‌ها</button>
+</div>
+<div id="wizardView">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="steps" id="stepLabels"></div>
+<form id="wizard">
+<section class="panel page" data-title="پروژه">
+<h2>۱. مشخصات پروژه و هدف</h2><p class="hint">موضوع، مخاطب و نتیجه‌ای که باید در ذهن بیننده بماند.</p>
+<div class="grid">
+<div class="field full"><label>عنوان یا نام موقت پروژه <span class="req">*</span></label><input name="title" required placeholder="مثلاً داستان شکل‌گیری تورم"></div>
+<div class="field full"><label>موضوع و شرح کوتاه <span class="req">*</span></label><textarea name="topic" required placeholder="قرار است درباره چه چیزی انیمیشن بسازیم؟"></textarea></div>
+<div class="field"><label>پیام اصلی / یک جمله کلیدی <span class="req">*</span></label><input name="message" required placeholder="مخاطب در پایان چه چیزی بفهمد؟"></div>
+<div class="field"><label>مخاطب هدف</label><input name="audience" placeholder="عموم، دانش‌آموز، مدیر، سرمایه‌گذار..."></div>
+<div class="field"><label>کاربرد خروجی</label><select name="purpose"><option value="">انتخاب نشده</option><option>آموزشی و توضیح مفاهیم</option><option>داستان‌گویی و روایت</option><option>داده‌نمایی و گزارش</option><option>تبلیغاتی و معرفی محصول</option><option>شبکه‌های اجتماعی</option><option>ارائه و سخنرانی</option><option>هنری و تجربی</option></select></div>
+<div class="field"><label>لحن و حس کلی</label><input name="tone" placeholder="کنجکاوانه، سینمایی، طنز، الهام‌بخش..."></div>
+<div class="field full"><label>اطلاعات، آمار یا منابعی که باید دقیق استفاده شوند</label><textarea name="facts" placeholder="اعداد، تاریخ‌ها، نام‌ها، منبع داده و مواردی که مدل نباید تغییر دهد..."></textarea></div>
+<div class="field full"><label>موارد ممنوع یا حساسیت‌ها</label><textarea name="avoid" placeholder="مثلاً اغراق آماری نکند، چهره واقعی نسازد، متن زیاد نباشد..."></textarea></div>
+</div></section>
+
+<section class="panel page hidden" data-title="سبک انیمیشن">
+<h2>۲. انتخاب مدل انیمیشن</h2><p class="hint">می‌توانی یک سبک اصلی و چند سبک مکمل انتخاب کنی. مدل باید زبان بصری را یکپارچه نگه دارد.</p>
+<div class="checks">
+<label class="choice"><input type="checkbox" name="styles" value="موشن‌گرافیک پیوسته روی Canvas"><span>موشن‌گرافیک پیوسته روی Canvas<small>صحنه زنده و ممتد، حرکت دوربین، لایه‌ها، نمودار و تصویر در یک بوم متحرک</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Data storytelling / Data animation"><span>Data storytelling<small>نمودارهای متحرک، اعداد شمارنده، محورهای پویا و روایت داده</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Kinetic typography"><span>Kinetic Typography<small>تایپوگرافی متحرک، کلمات و اعداد به‌عنوان عنصر اصلی تصویر</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="2D flat / vector explainer"><span>2D فلت / وکتور<small>آیکون، شکل هندسی، کاراکتر و ترنزیشن‌های تمیز</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="2.5D parallax / multiplane"><span>2.5D و پارالاکس<small>عمق مصنوعی، حرکت دوربین در لایه‌های جلو و عقب</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="کلاژ و mixed media"><span>کلاژ و Mixed Media<small>ترکیب عکس، بافت کاغذ، بریده‌ها، دست‌نوشته و عناصر گرافیکی</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Stop-motion"><span>استاپ‌موشن<small>حرکت فریم‌به‌فریم با حس دست‌ساز، عروسکی، خمیری یا اشیای واقعی</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Cut-out animation"><span>Cut-out / کات‌اوت<small>حرکت قطعات دوبعدی مانند عروسک کاغذی</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Character animation"><span>انیمیشن کاراکتری<small>بازیگری، ژست، حرکت بدن و حالات چهره</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Infographic animation"><span>اینفوگرافیک متحرک<small>آیکون، نقشه، دیاگرام، مراحل و مقایسه</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="UI / product motion"><span>موشن رابط کاربری / محصول<small>نمایش اپلیکیشن، داشبورد، صفحات و تعاملات</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="Generative / procedural animation"><span>موشن جنراتیو / الگوریتمی<small>ذرات، خطوط، شبکه‌ها و فرم‌های ساخته‌شده با کد</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="لوگو موشن / تایپو موشن"><span>لوگو موشن / تایپو موشن<small>معرفی برند، لوگو و تیتراژ</small></span></label>
+<label class="choice"><input type="checkbox" name="styles" value="سینمایی و اتمسفریک"><span>سینمایی و اتمسفریک<small>نور، مه، حرکت آرام دوربین و فضای داستانی</small></span></label>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="field"><label>سبک اصلی (در صورت انتخاب چند سبک)</label><input name="mainStyle" placeholder="مثلاً Canvas motion graphics + data storytelling"></div>
+<div class="field"><label>نمونه یا مرجع سبکی (لینک)</label><input name="styleRef" placeholder="https://..."></div>
+<div class="field full"><label>توضیح تکمیلی سبک</label><textarea name="styleNotes" placeholder="چه چیزی از این سبک‌ها را می‌خواهی؟ چه چیزی را نمی‌خواهی؟"></textarea></div>
+</div></section>
+
+<section class="panel page hidden" data-title="روایت">
+<h2>۳. روایت و ساختار صحنه‌ها</h2><p class="hint">اگر سناریو آماده نداری، مدل باید چند کانسپت متفاوت پیشنهاد کند.</p>
+<div class="grid">
+<div class="field"><label>وضعیت ایده</label><select name="ideaStatus"><option>ایده دارم؛ توسعه بده</option><option>ایده ندارم؛ پیشنهاد بده</option><option>روایت و ساختار را کامل به مدل بسپار</option><option>سناریو و متن آماده دارم</option></select></div>
+<div class="field"><label>تعداد صحنه</label><input name="sceneCount" placeholder="مثلاً ۶ تا ۸؛ یا پیشنهادی"></div>
+<div class="field"><label>مدت تقریبی</label><input name="duration" placeholder="مثلاً ۶۰ تا ۹۰ ثانیه"></div>
+<div class="field"><label>سرعت روایت</label><select name="pace"><option>متعادل و قابل‌فهم</option><option>سریع و پرانرژی</option><option>آرام و تأملی</option><option>تدریجی با اوج سینمایی</option><option>ریتم موسیقایی و ضرب‌آهنگ‌محور</option></select></div>
+<div class="field full"><label>سناریو، متن گوینده یا ترتیب اتفاقات (اختیاری)</label><textarea name="script" placeholder="متن روایت یا اتفاقاتی که باید به ترتیب دیده شوند..."></textarea></div>
+<div class="field full"><label>داده‌ها و نمودارهای موردنیاز</label><textarea name="charts" placeholder="مثلاً نمودار خطی رشد، مقایسه دو گروه، نقشه، تایم‌لاین، قیاس قبل و بعد..."></textarea></div>
+<div class="field full"><label>پایان‌بندی و دعوت به اقدام</label><input name="ending" placeholder="جمع‌بندی، سؤال پایانی، لوگو، آدرس سایت یا CTA..."></div>
+</div></section>
+
+<section class="panel page hidden" data-title="تصاویر و دارایی‌ها">
+<h2>۴. تصاویر، ویدیوها و منابع بصری</h2><p class="hint">هر تعداد تصویر یا مرجع داری اضافه کن. برای هر مورد لینک مستقیم یا آدرس صفحه، کاربرد و توضیح بنویس. مدل باید جایگاه آن را در استوری‌بورد مشخص کند.</p>
+<div id="assets"></div>
+<button type="button" class="btn secondary" id="addAsset">＋ افزودن تصویر / دارایی</button>
+<div class="note">نکته: لینک‌های خصوصی، فایل‌های داخل گوشی یا لینک‌هایی که نیاز به ورود دارند ممکن است برای مدل قابل‌دسترسی نباشند. در این حالت فایل را جداگانه همراه پرامپت در محیط مدل بارگذاری کن و در اینجا نام/توضیح آن را بنویس.</div>
+<div class="grid">
+<div class="field"><label>منبع تصاویر</label><select name="assetPolicy"><option>ترکیب دارایی‌های من و عناصر ساخته‌شده با کد</option><option>فقط از تصاویر و لینک‌های ارائه‌شده استفاده شود</option><option>مدل پیشنهاد تصویر بدهد؛ قبل از استفاده تأیید بگیر</option><option>همه‌چیز با Canvas و کدنویسی تولید شود</option></select></div>
+<div class="field"><label>نحوه استفاده از تصاویر</label><select name="imageTreatment"><option>بدون تغییر؛ حفظ تصویر اصلی</option><option>برش و ماسک‌گذاری مجاز</option><option>پارالاکس و جداسازی لایه‌ها مجاز</option><option>تبدیل به کلاژ / استایل هنری</option><option>ترکیبی؛ با حفظ هویت سوژه</option></select></div>
+<div class="field full"><label>قواعد حقوقی یا اعتباری</label><textarea name="assetRights" placeholder="اعتبار منبع، عدم استفاده تجاری، ذکر نام عکاس، مجوز استفاده و..."></textarea></div>
+</div></section>
+
+<section class="panel page hidden" data-title="صدا و موسیقی">
+<h2>۵. موسیقی، صدا و استاپ‌موشن</h2><p class="hint">موسیقی را بخشی از کارگردانی بدان؛ نه یک صدای پس‌زمینه تصادفی. برای استاپ‌موشن می‌توان موسیقی اختصاصی با حس دست‌ساز و ضرب‌آهنگ فریم‌ها تعریف کرد.</p>
+<div class="grid">
+<div class="field"><label>موسیقی</label><select name="music"><option>موسیقی اختصاصی تولیدشده با Web Audio API</option><option>موسیقی بی‌کلام با فایل صوتی ارائه‌شده</option><option>موسیقی و افکت‌های تولیدشده با کد</option><option>بدون موسیقی؛ فقط افکت و محیط</option><option>پیشنهاد سبک موسیقی؛ تأیید پیش از ساخت</option></select></div>
+<div class="field"><label>حال‌وهوای موسیقی</label><input name="musicMood" placeholder="مثلاً مینیمال، ارکسترال، لو-فای، شاد و بازیگوش"></div>
+<div class="field"><label>سازها / بافت صوتی</label><input name="instruments" placeholder="پیانو، ماریمبا، پرکاشن، سینت، سازهای زهی..."></div>
+<div class="field"><label>ریتم / تمپو</label><input name="tempo" placeholder="مثلاً ۹۰ BPM، آرام تا اوج‌گیرنده"></div>
+<div class="field full"><label>ویژگی موسیقی استاپ‌موشن (در صورت انتخاب)</label><textarea name="stopMusic" placeholder="مثلاً موسیقی کوتاه و دست‌ساز با pizzicato، ماریمبا، ضربه‌های چوبی، صدای کاغذ و اشیا؛ هر حرکت با ضرب موسیقی هماهنگ شود..."></textarea></div>
+<div class="field full"><label>افکت‌های صوتی (SFX) و صدای محیط</label><textarea name="sfx" placeholder="صدای ورق خوردن، کلیک، حرکت قطعات، whoosh، ضربه، صدای محیط و..."></textarea></div>
+<div class="field"><label>گویندگی</label><select name="voice"><option>بدون گوینده</option><option>گوینده فارسی</option><option>گوینده انگلیسی</option><option>متن روی تصویر به‌جای گوینده</option><option>فعلاً پیشنهاد بده</option></select></div>
+<div class="field"><label>هماهنگی صدا و تصویر</label><select name="sync"><option>هماهنگی دقیق با ضرب موسیقی و نقاط برش</option><option>صدا مستقل و پس‌زمینه‌ای</option><option>افکت‌ها فقط روی رخدادهای مهم</option><option>ترکیبی و متناسب با صحنه</option></select></div>
+</div></section>
+
+<section class="panel page hidden" data-title="قاب و خروجی">
+<h2>۶. مشخصات فنی و خروجی</h2><p class="hint">ابعاد، نرخ فریم و محدودیت‌های پیاده‌سازی را تعیین کن.</p>
+<div class="grid">
+<div class="field"><label>نسبت تصویر</label><select name="ratio"><option value="16:9">افقی ۱۶:۹</option><option value="9:16">عمودی ۹:۱۶ (Reels / Shorts)</option><option value="1:1">مربع ۱:۱</option><option value="4:5">عمودی ۴:۵</option><option value="21:9">واید سینمایی ۲۱:۹</option><option value="custom">ابعاد سفارشی</option></select></div>
+<div class="field"><label>ابعاد پیکسل سفارشی (در صورت نیاز)</label><input name="customSize" placeholder="مثلاً 1920×1080"></div>
+<div class="field"><label>نرخ فریم</label><select name="fps"><option>30fps</option><option>24fps</option><option>25fps</option><option>60fps</option><option>12fps (حس استاپ‌موشن)</option><option>متغیر / پیشنهادی</option></select></div>
+<div class="field"><label>کیفیت و وضوح</label><select name="quality"><option>1080p</option><option>720p</option><option>4K</option><option>متناسب با عملکرد دستگاه</option></select></div>
+<div class="field"><label>فناوری پیاده‌سازی</label><select name="tech"><option>یک فایل HTML مستقل + Canvas + Web Audio API</option><option>HTML + SVG + CSS Animation</option><option>Canvas و SVG ترکیبی</option><option>WebGL / Three.js در صورت نیاز</option><option>پیشنهاد بهترین روش توسط مدل</option></select></div>
+<div class="field"><label>کنترل‌های پخش</label><select name="controls"><option>پخش، توقف، ادامه، شروع مجدد و تایم‌لاین</option><option>فقط پخش و توقف</option><option>کنترل کامل + انتخاب صحنه</option></select></div>
+<div class="field"><label>فرمت خروجی موردنظر</label><select name="export"><option>WebM؛ و MP4 فقط در صورت پشتیبانی واقعی مرورگر</option><option>WebM</option><option>MP4 با روش سازگار و قابل‌اتکا</option><option>ویدیو + امکان ضبط صدا</option><option>فعلاً پیش‌نمایش داخل مرورگر</option></select></div>
+<div class="field"><label>زبان و جهت نوشتار</label><select name="language"><option>فارسی و راست‌به‌چپ</option><option>انگلیسی و چپ‌به‌راست</option><option>دو زبانه فارسی / انگلیسی</option><option>بدون متن یا وابسته به تصویر</option></select></div>
+<div class="field"><label>فونت پیشنهادی</label><input name="font" placeholder="Vazirmatn، Estedad، Inter یا پیشنهاد مدل"></div>
+<div class="field full"><label>محدودیت دستگاه و مرورگر</label><input name="device" placeholder="مثلاً اجرا روی Chrome دسکتاپ، بدون اینترنت، سخت‌افزار متوسط..."></div>
+<div class="field full"><label>ویژگی‌های تعاملی اضافه</label><textarea name="extras" placeholder="زیرنویس، تغییر سرعت، اسکراب تایم‌لاین، روشن/خاموش موسیقی، انتخاب صحنه و..."></textarea></div>
+</div></section>
+
+<section class="panel page hidden" data-title="تأیید و ساخت">
+<h2>۷. مرور و تولید پرامپت</h2><p class="hint">پرامپت نهایی را بساز و کپی کن. سپس آن را در مدل موردنظرت قرار بده.</p>
+<div class="grid">
+<div class="field"><label>مدل یا ابزار مقصد</label><input name="targetModel" placeholder="ChatGPT، Claude، Gemini، Cursor، Replit..."></div>
+<div class="field"><label>سطح جزئیات پاسخ</label><select name="detail"><option>بسیار دقیق و مرحله‌به‌مرحله</option><option>متعادل و کاربردی</option><option>مختصر اما کامل</option></select></div>
+<div class="field full"><label>دستور ویژه به مدل</label><textarea name="special" placeholder="مثلاً قبل از کدنویسی درباره ابهام‌ها سؤال کن؛ کد را ماژولار و قابل‌ویرایش بنویس..."></textarea></div>
+</div>
+<div class="actions"><button type="button" class="btn primary" id="generate">ساخت پرامپت نهایی</button><button type="button" class="btn secondary" id="copy" disabled>کپی پرامپت</button></div>
+<div id="outputWrap" class="hidden" style="margin-top:18px"><div class="assethead"><h3>پرامپت آماده کپی</h3><button type="button" class="smallbtn" id="copy2">کپی</button></div><pre class="preview" id="output"></pre></div>
+</section>
+</form>
+<div class="actions"><button class="btn ghost" type="button" id="prev" disabled>مرحله قبل</button><button class="btn primary" type="button" id="next">مرحله بعد</button></div>
+</div><!-- /wizardView -->
+
+<section id="libraryView" class="panel hidden">
+  <div class="library-head">
+    <div><h2>کتابخانه سبک‌ها، Skillها و پرامپت‌ها</h2>
+    <p class="hint" style="margin:4px 0 0">الگوهای آماده را انتخاب کن، کپی کن یا به ویزارد اصلی منتقل کن. می‌توانی موارد خودت را هم اضافه، ویرایش یا حذف کنی.</p></div>
+    <button class="btn primary" id="addLibraryItem" type="button">＋ افزودن مورد جدید</button>
+  </div>
+  <div class="note">اطلاعات این کتابخانه در IndexedDB همین مرورگر ذخیره می‌شود؛ با بستن صفحه باقی می‌ماند. پاک کردن داده‌های سایت یا مرورگر ممکن است آن را حذف کند.</div>
+  <div class="library-tools">
+    <input id="librarySearch" placeholder="جست‌وجو در عنوان، توضیحات، Skill و پرامپت...">
+    <select id="libraryFilter">
+      <option value="all">همه دسته‌ها</option>
+      <option value="motion">موشن‌گرافیک</option>
+      <option value="stop">استاپ‌موشن</option>
+      <option value="mixed">ترکیبی و سایر</option>
+      <option value="custom">موارد شخصی من</option>
+    </select>
+  </div>
+  <div id="libraryGrid" class="library-grid"></div>
+  <div class="db-status" id="dbStatus">در حال اتصال به پایگاه داده مرورگر...</div>
+
+  <div id="libraryEditor" class="asset library-form hidden">
+    <div class="assethead"><h3 id="editorTitle" style="margin:0">افزودن مورد جدید</h3><button class="smallbtn" type="button" id="closeEditor">بستن</button></div>
+    <form id="libraryForm">
+      <input type="hidden" name="itemId">
+      <div class="grid" style="margin-top:12px">
+        <div class="field"><label>عنوان</label><input name="itemTitle" required placeholder="مثلاً Paper Cutout Explainer"></div>
+        <div class="field"><label>دسته‌بندی</label><select name="itemCategory"><option value="motion">موشن‌گرافیک</option><option value="stop">استاپ‌موشن</option><option value="mixed">ترکیبی و سایر</option></select></div>
+        <div class="field full"><label>توضیح کوتاه</label><textarea name="itemDescription" rows="2" placeholder="این سبک یا Skill برای چه کاری مناسب است؟"></textarea></div>
+        <div class="field full"><label>Skill / دستورالعمل تخصصی (اختیاری)</label><textarea name="itemSkill" placeholder="نقش، قواعد، مراحل و نکات تخصصی که AI باید رعایت کند..."></textarea></div>
+        <div class="field full"><label>پرامپت آماده</label><textarea name="itemPrompt" required placeholder="پرامپت قابل استفاده برای مدل هوش مصنوعی..."></textarea></div>
+        <div class="field full"><label>لینک منبع یا مرجع (اختیاری)</label><input name="itemSource" dir="ltr" placeholder="https://github.com/..."></div>
+        <div class="field full"><label>برچسب‌ها (با ویرگول جدا کن)</label><input name="itemTags" placeholder="مثلاً 2D، آموزشی، دوربین، کلاژ"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="submit">ذخیره در کتابخانه</button>
+        <button class="btn secondary" type="button" id="cancelEditor">انصراف</button>
+      </div>
+    </form>
+  </div>
+</section>
+<div class="footer">اطلاعات پروژه و کتابخانه در همین مرورگر پردازش می‌شود؛ چیزی به سرور ارسال نمی‌شود. کتابخانه با IndexedDB ذخیره می‌شود. فونت در صورت اتصال اینترنت بارگذاری می‌شود.</div>
+</div>
+<script>
+const pages=[...document.querySelectorAll('.page')], labels=document.getElementById('stepLabels');
+let current=0, assetNo=0;
+pages.forEach((p,i)=>{const s=document.createElement('span');s.className='stepdot';s.textContent=(i+1)+' · '+p.dataset.title;labels.appendChild(s)});
+const dots=[...labels.children];
+function show(i){current=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,n)=>p.classList.toggle('hidden',n!==current));dots.forEach((d,n)=>d.classList.toggle('active',n===current));document.getElementById('bar').style.width=((current+1)/pages.length*100)+'%';document.getElementById('prev').disabled=current===0;document.getElementById('next').classList.toggle('hidden',current===pages.length-1);window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('next').onclick=()=>{if(current===0){const required=[...pages[0].querySelectorAll('[required]')];for(const x of required){if(!x.reportValidity())return}}show(current+1)};
+document.getElementById('prev').onclick=()=>show(current-1);
+function addAsset(){assetNo++;const d=document.createElement('div');d.className='asset';d.innerHTML=`<div class="assethead"><strong>دارایی بصری ${assetNo}</strong><button type="button" class="smallbtn remove">حذف</button></div><div class="assetgrid"><div><label>نام / نوع</label><input class="aname" placeholder="مثلاً تصویر محصول، نقشه، نمودار..."></div><div><label>لینک تصویر یا صفحه</label><input class="aurl" dir="ltr" placeholder="https://..."></div><div class="full"><label>توضیح و کاربرد در انیمیشن</label><textarea class="adesc" placeholder="در کدام صحنه، با چه اندازه و چه نوع حرکتی استفاده شود؟"></textarea></div></div>`;d.querySelector('.remove').onclick=()=>d.remove();document.getElementById('assets').appendChild(d)}
+document.getElementById('addAsset').onclick=addAsset;addAsset();
+function val(name){const el=document.querySelector(`[name="${name}"]`);return el?el.value.trim():''}
+function checked(name){return [...document.querySelectorAll(`[name="${name}"]:checked`)].map(x=>x.value)}
+function clean(v){return v||'تعیین نشده؛ در صورت نیاز پیشنهاد بده.'}
+function buildPrompt(){
+const styles=checked('styles');const assets=[...document.querySelectorAll('.asset')].map((a,i)=>({name:a.querySelector('.aname').value.trim(),url:a.querySelector('.aurl').value.trim(),desc:a.querySelector('.adesc').value.trim()})).filter(a=>a.name||a.url||a.desc);
+const assetText=assets.length?assets.map((a,i)=>`${i+1}. نام/نوع: ${clean(a.name)}\n   لینک: ${clean(a.url)}\n   کاربرد/توضیح: ${clean(a.desc)}`).join('\n'):'هیچ دارایی مشخصی ارائه نشده؛ پیش از انتخاب تصاویر بیرونی پیشنهاد بده و برای موارد مهم تأیید بگیر.';
+const fields=[
+['عنوان پروژه',val('title')],['موضوع',val('topic')],['پیام اصلی',val('message')],['مخاطب',val('audience')],['کاربرد',val('purpose')],['لحن',val('tone')],['داده‌ها و واقعیت‌های قطعی',val('facts')],['موارد ممنوع',val('avoid')],
+['سبک‌های انتخابی',styles.join('، ')],['سبک اصلی',val('mainStyle')],['مرجع سبک',val('styleRef')],['توضیح سبک',val('styleNotes')],['وضعیت ایده',val('ideaStatus')],['تعداد صحنه',val('sceneCount')],['مدت',val('duration')],['ریتم',val('pace')],['سناریو',val('script')],['نمودارها و داده‌نمایی',val('charts')],['پایان‌بندی',val('ending')],
+['سیاست دارایی‌ها',val('assetPolicy')],['پردازش تصویر',val('imageTreatment')],['حقوق و اعتبار',val('assetRights')],
+['موسیقی',val('music')],['حال‌وهوای موسیقی',val('musicMood')],['سازها و بافت',val('instruments')],['تمپو',val('tempo')],['موسیقی ویژه استاپ‌موشن',val('stopMusic')],['افکت‌ها',val('sfx')],['گویندگی',val('voice')],['هماهنگی صدا',val('sync')],
+['نسبت تصویر',val('ratio')],['ابعاد سفارشی',val('customSize')],['نرخ فریم',val('fps')],['کیفیت',val('quality')],['فناوری',val('tech')],['کنترل‌ها',val('controls')],['خروجی',val('export')],['زبان',val('language')],['فونت',val('font')],['دستگاه و مرورگر',val('device')],['ویژگی‌های تعاملی',val('extras')],['مدل مقصد',val('targetModel')],['سطح جزئیات',val('detail')],['دستور ویژه',val('special')]
+];
+let p=`# نقش و مأموریت\nتو یک کارگردان هنری، طراح استوری‌بورد، متخصص موشن‌گرافیک و روایت داده، طراح صدا و آهنگساز، انیماتور و مهندس خلاق وب هستی. مأموریت تو طراحی و سپس تولید یک انیمیشن کوتاه حرفه‌ای بر اساس مشخصات زیر است.\n\n# مشخصات پروژه\n${fields.map(([k,v])=>`- **${k}:** ${clean(v)}`).join('\n')}\n\n# تصاویر و دارایی‌های ارائه‌شده\n${assetText}\n\n# اصول هنری و کارگردانی\n1. ابتدا برای پروژه یک ایده بصری مرکزی (Visual Metaphor) و زبان بصری منسجم تعریف کن. هر صحنه باید به پیام اصلی خدمت کند؛ از تزئینات بی‌دلیل پرهیز کن.\n2. اگر موشن‌گرافیک پیوسته روی Canvas انتخاب شده، آن را مانند یک بوم زنده و جهان بصری واحد طراحی کن: دوربین مجازی در طول یک مسیر حرکت کند، عناصر در عمق و لایه‌های مختلف وارد و خارج شوند، نمودارها و تصاویر در دل همان فضا شکل بگیرند و انتقال صحنه‌ها تا حد امکان پیوسته و بدون قطع ناگهانی باشد. از pan، zoom، tracking، parallax، morph، match-cut و حرکت پیوسته عناصر استفاده کن؛ اما خوانایی داده و متن را فدای حرکت نکن.\n3. برای Data Storytelling، داده را صرفاً تزئین نکن: هر نمودار باید سؤال یا ادعایی روشن را پاسخ دهد. محور، واحد، بازه زمانی، منبع و مقیاس را مشخص کن؛ اعداد را جعل نکن. تغییرات داده با حرکت قابل‌فهم، شمارنده، ترسیم تدریجی خط/ستون، برجسته‌سازی و annotation نمایش داده شوند.\n4. اگر استاپ‌موشن انتخاب شده، حرکت باید عمداً فریم‌به‌فریم و دارای حس فیزیکی باشد: اندکی ناهماهنگی کنترل‌شده، جابه‌جایی‌های کوچک، بافت واقعی کاغذ/خمیر/اشیا، سایه و تماس با سطح. از حرکت بیش‌ازحد صاف و tween دیجیتال که حس استاپ‌موشن را از بین می‌برد اجتناب کن. نرخ ضبط/نمایش می‌تواند ۱۲ یا ۱۵ فریم بر ثانیه باشد، حتی اگر خروجی نهایی با نرخ دیگری ذخیره شود. نوع استاپ‌موشن (اشیای واقعی، خمیری، کات‌اوت، عروسکی، لگو/مینیمال) را متناسب با موضوع پیشنهاد بده.\n5. اگر استاپ‌موشن انتخاب شده، موسیقی اختصاصی و هم‌زمان با حرکت طراحی کن: تم کوتاه و به‌یادماندنی، سازهای آکوستیک/اسباب‌بازی‌گونه مانند ماریمبا، pizzicato، pluck، ضربه چوب، زنگ و پرکاشن نرم؛ هر حرکت، برخورد، تعویض فریم یا ورود شیء می‌تواند accent صوتی دقیق داشته باشد. موسیقی باید ساختار آغاز، توسعه، اوج و پایان داشته باشد و با ریتم فریم‌ها هماهنگ شود. از تقلید ملودی دارای حق نشر خودداری کن؛ موسیقی باید original باشد.\n6. در صورت انتخاب چند سبک، آن‌ها را هوشمندانه ترکیب کن؛ سبک غالب و مکمل را مشخص کن و از آشفتگی بصری جلوگیری کن.\n7. برای تصاویر ارائه‌شده، لینک، نام و کاربرد هر دارایی را در استوری‌بورد به صحنه مشخص متصل کن. نسبت تصویر، کراپ، ماسک، جداسازی لایه و حرکت پیشنهادی را تعیین کن. اگر لینک قابل‌دسترسی نیست، آن را جایگزین فرض نکن و از کاربر فایل بخواه.\n8. برای متن فارسی، راست‌به‌چپ، اتصال صحیح حروف، فونت خوانا و فضای امن لبه‌ها را رعایت کن. متن روی تصویر کوتاه و دارای سلسله‌مراتب باشد.\n\n# گردش‌کار اجباری و دروازه‌های تأیید\n## فاز A — کشف و رفع ابهام\nاکنون فقط مشخصات را تحلیل کن. اگر اطلاعات ضروری برای روایت، داده، حق استفاده از تصاویر یا خروجی مبهم است، حداکثر ۵ سؤال ضروری و یک‌به‌یک یا در یک فهرست کوتاه بپرس. اگر اطلاعات کافی است، مستقیم به فاز B برو. هنوز کد ننویس.\n\n## فاز B — کانسپت و پیشنهاد کارگردانی\nیک کانسپت مرکزی ارائه کن؛ سپس در صورت باز بودن ایده، ۲ تا ۳ مسیر خلاقانه واقعاً متفاوت پیشنهاد بده. برای هر مسیر، خلاصه روایت، مزیت، ریسک و تناسب آن با مخاطب را توضیح بده. پس از انتخاب/تأیید، ادامه بده.\n\n## فاز C — استوری‌بورد کامل (بدون کدنویسی)\nبرای هر صحنه جدولی با این ستون‌ها بساز: شماره و نام صحنه، زمان شروع/پایان/مدت، هدف روایی، تصویر و ترکیب‌بندی، حرکت دوربین و عناصر، متن/گویندگی، داده و نمودار، دارایی تصویری مورد استفاده، موسیقی و SFX، نوع transition به صحنه بعد. زمان‌بندی‌ها باید دقیق و مجموع مدت صحنه‌ها برابر مدت کل باشد. مسیر حرکت دوربین و پیوستگی فضایی بین صحنه‌ها را مشخص کن.\n\n## فاز D — Design Kit و Motion System\n- پالت رنگ با کد HEX و نقش هر رنگ؛ تایپوگرافی و سلسله‌مراتب؛ گرید، حاشیه امن و قواعد ترکیب‌بندی.\n- سبک تصویرسازی، بافت، نور، سایه، عمق و دستورالعمل ثبات کاراکتر/اشیا.\n- Motion language: اصول easing، شتاب، وزن، overshoot، anticipation، follow-through، stagger، سرعت دوربین، پارالاکس و قواعد ورود/خروج.\n- برای موشن پیوسته Canvas: نقشه فضایی/مسیر دوربین، لایه‌های عمق، نقاط اتصال صحنه‌ها و رفتار عناصر در مختصات جهان را تعریف کن.\n- برای استاپ‌موشن: تعداد فریم مؤثر، میزان جابه‌جایی بین فریم‌ها، بافت و نقص‌های عمدی، نور ثابت و روش حفظ تداوم اشیا را تعریف کن.\n- Audio Kit: تمپو، حس، سازبندی، ساختار موسیقی، موتیف صوتی، شدت و محل SFX، fade و میکس موسیقی/گویندگی.\n\n## فاز E — مشخصات فنی و برنامه اجرا\nپیش از کدنویسی معماری را توضیح بده: ساختار فایل، حلقه رندر، زمان‌بندی مبتنی بر تایم‌لاین، مدیریت صحنه‌ها، بارگذاری دارایی‌ها، لایه صدا، کنترل‌ها و روش خروجی گرفتن. انیمیشن باید با زمان سپری‌شده (delta time) یا زمان مطلق تایم‌لاین قابل بازتولید باشد؛ به تعداد دفعات اجرای requestAnimationFrame وابسته نباشد. برای ضبط، صدا و تصویر را هم‌زمان و با ساعت مشترک مدیریت کن.\n\n## فاز F — توقف و تأیید صریح\nپس از تحویل کانسپت، استوری‌بورد، Design Kit، Audio Kit و برنامه فنی، کاملاً متوقف شو و فقط تأیید یا اصلاحات من را بخواه. تا وقتی صریحاً نگفته‌ام «تأیید؛ کدنویسی را شروع کن»، هیچ کد نهایی تولید نکن.\n\n## فاز G — پیاده‌سازی پس از تأیید\nپس از تأیید صریح، خروجی را مطابق طرح بساز. اگر فناوری انتخابی HTML مستقل است، یک فایل HTML خودکفا با CSS و JavaScript داخلی ارائه بده؛ وابستگی بیرونی فقط در صورت ضرورت و با اعلام قبلی. کد باید خوانا، قابل‌ویرایش، دارای توضیح بخش‌های مهم و تا حد امکان بدون وابستگی باشد. همه صحنه‌ها، نمودارها، تصاویر، ترنزیشن‌ها، موسیقی و افکت‌ها را واقعاً پیاده‌سازی کن؛ placeholder یا دکمه نمایشیِ بی‌عمل تحویل نده.\n\n# الزامات Canvas، پخش و ضبط\n- ابعاد، نسبت تصویر، نرخ فریم و کیفیت مطابق انتخاب کاربر باشد. برای نمایشگرهای مختلف، Canvas با حفظ نسبت تصویر scale شود.\n- کنترل پخش/توقف/ادامه/شروع مجدد، نوار زمان، زمان فعلی/کل و نشانگر صحنه فعال فراهم باشد.\n- دکمه روشن/خاموش صدا و کنترل حجم صدا وجود داشته باشد. مرورگر ممکن است شروع صدا را تا تعامل کاربر مسدود کند؛ دکمه شروع صریح لازم است.\n- در صورت نیاز، امکان رفتن به صحنه و جابه‌جایی روی تایم‌لاین فراهم شود.\n- ضبط و دانلود WebM را با MediaRecorder و بررسی پشتیبانی MIME type پیاده‌سازی کن. MP4 را فقط در صورتی ارائه بده که مرورگر/محیط واقعاً پشتیبانی کند؛ در غیر این صورت صادقانه اعلام کن و WebM را پیشنهاد بده. صرفاً با تغییر پسوند، WebM را MP4 معرفی نکن.\n- اگر ضبط هم‌زمان صدا و تصویر خواسته شده، خروجی Canvas captureStream و صدای Web Audio مقصد ضبط را با هم ترکیب کن و همگام‌سازی را آزمایش کن.\n- خطاهای بارگذاری تصویر، لینک نامعتبر، فونت، صدا و نبود پشتیبانی مرورگر را مدیریت کن؛ وضعیت و پیام خطای روشن نشان بده.\n- برای لینک‌های خارجی CORS را در نظر بگیر؛ اگر منبع اجازه استفاده در Canvas/ضبط را نمی‌دهد، fallback مناسب یا درخواست بارگذاری محلی ارائه بده.\n- عملکرد را بهینه کن: از ساخت آبجکت‌های سنگین در هر فریم، رندر غیرضروری و بارگذاری تکراری پرهیز کن.\n- در پایان، روش اجرای فایل، محدودیت‌های مرورگر و نحوه ضبط/دانلود را کوتاه توضیح بده و یک چک‌لیست تست ارائه کن.\n\n# معیار پذیرش\n1. استوری‌بورد و زمان‌بندی با خروجی نهایی منطبق باشد.\n2. هیچ داده یا منبعی جعل نشده باشد.\n3. حرکت‌ها هدفمند، نرم و از نظر بصری منسجم باشند؛ در استاپ‌موشن، حس فریم‌به‌فریم حفظ شود.\n4. موسیقی اختصاصی با تصویر همگام باشد و SFX به رخدادهای درست متصل شود.\n5. همه کنترل‌ها و دکمه‌ها واقعاً کار کنند.\n6. ضبط خروجی در مرورگر هدف تست یا محدودیت آن شفاف اعلام شده باشد.\n7. در موبایل و دسکتاپ قابل مشاهده باشد و متن‌ها خوانا بمانند.\n\n# دستور نهایی\nبا توجه به سطح جزئیات انتخاب‌شده، دقیق و مرحله‌ای عمل کن. در هر مرحله خروجی قابل‌بررسی بده، فرضیات را صریح بنویس و هیچ‌گاه از دروازه تأیید عبور نکن. ${val('special')?`دستور ویژه کاربر: ${val('special')}`:''}\n\nاکنون فقط فاز A را اجرا کن: اطلاعات را بررسی کن، ابهام‌های ضروری را بپرس و تا زمان روشن شدن مسیر، کدنویسی نکن.`;
+document.getElementById('output').textContent=p;document.getElementById('outputWrap').classList.remove('hidden');document.getElementById('copy').disabled=false;document.getElementById('outputWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('generate').onclick=buildPrompt;
+async function copyPrompt(){const t=document.getElementById('output').textContent;try{await navigator.clipboard.writeText(t);alert('پرامپت کپی شد.')}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('output'));const s=getSelection();s.removeAllRanges();s.addRange(r);alert('متن انتخاب شد؛ آن را کپی کن.')}}document.getElementById('copy').onclick=copyPrompt;document.getElementById('copy2').onclick=copyPrompt;
+
+// ---------------- IndexedDB: Prompt & Skill Library ----------------
+const DB_NAME = 'MotionPromptStudioDB';
+const DB_VERSION = 1;
+const STORE = 'libraryItems';
+let libraryDB = null;
+let libraryItems = [];
+
+const starterItems = [
+ {id:'builtin-motion-canvas',title:'Continuous Canvas Motion Graphics',category:'motion',description:'یک بوم پیوسته با حرکت دوربین، عمق، نمودارها و عناصر بصری که بدون حس اسلایدشو به هم متصل می‌شوند.',skill:'نقش: کارگردان موشن‌گرافیک پیوسته. مسیر دوربین و مختصات جهان را تعریف کن. صحنه‌ها باید با pan، zoom، tracking، parallax و match-cut به هم متصل شوند. خوانایی متن و داده بر پیچیدگی حرکت اولویت دارد.',prompt:'Create a continuous-canvas motion graphics film. Design one coherent visual world instead of disconnected slides. Use a purposeful virtual camera path with smooth pans, zooms, tracking shots, layered depth, parallax, morphs and match cuts. Connect every scene spatially. Introduce charts, images, labels and visual metaphors as elements inside the same world. First deliver the concept, timed storyboard, visual design kit, camera path, motion rules and sound plan. Do not code or render until explicitly approved.',source:'https://github.com/greensock/gsap',tags:['Canvas','دوربین','Parallax','آموزشی']},
+ {id:'builtin-data-story',title:'Data Storytelling & Animated Charts',category:'motion',description:'روایت تصویری داده‌ها؛ نمودارها فقط برای تزئین نیستند و هرکدام باید یک نکته را روشن کنند.',skill:'برای هر نمودار سؤال روایی، نوع نمودار، واحد، بازه زمانی، منبع و مقیاس را مشخص کن. داده ساختگی نساز. تغییرات را با ترسیم تدریجی، شمارنده و annotation نشان بده.',prompt:'Create a data-storytelling motion graphics explainer. Turn the key insight into a visual narrative. For each chart, state the question it answers, data source, units, time range and scale. Never invent numbers or imply illustrative data is factual. Animate lines, bars, counters and annotations in sync with the narration. Keep labels readable and use transitions that explain relationships rather than merely decorate. Start with a timed storyboard and design/audio kit; wait for approval before implementation.',source:'https://github.com/motion-canvas/motion-canvas',tags:['نمودار','اقتصاد','داده','آموزشی']},
+ {id:'builtin-kinetic-type',title:'Kinetic Typography',category:'motion',description:'کلمات، اعداد و جمله‌های کلیدی به عناصر اصلی روایت و حرکت تبدیل می‌شوند.',skill:'تایپوگرافی باید با معنا و لحن جمله هماهنگ باشد. از سلسله‌مراتب، ریتم، مکث، scale، tracking و حرکت‌های خوانا استفاده کن. متن را بیش از حد متراکم نکن.',prompt:'Design a kinetic typography film where words and numbers become the main visual actors. Animate typography according to meaning, emphasis and rhythm using scale, position, tracking, masking, stagger, rotation and carefully timed pauses. Maintain excellent readability, especially for Persian RTL text. Build a typographic system with font hierarchy, safe margins and consistent motion rules. Provide a timestamped storyboard and wait for approval before coding.',source:'https://gsap.com/',tags:['تایپوگرافی','متن','ریتم']},
+ {id:'builtin-parallax',title:'2.5D Parallax & Cinematic Camera',category:'motion',description:'تصاویر دوبعدی به صحنه‌هایی دارای عمق و حرکت دوربین سینمایی تبدیل می‌شوند.',skill:'تصویر را به لایه‌های foreground، midground و background تقسیم کن. اختلاف سرعت حرکت لایه‌ها باید عمق بسازد. از حرکت‌های اغراق‌آمیز و اعوجاج سوژه اصلی پرهیز کن.',prompt:'Create a cinematic 2.5D parallax animation from layered illustrations or photographs. Separate foreground, midground and background while preserving subject identity. Use subtle depth, perspective, camera dolly, pan and focus changes. Plan each shot with layer movement, camera direction and transition. Avoid excessive distortion and keep the visual composition readable. Present a storyboard and layer-separation plan before implementation.',source:'https://threejs.org/',tags:['2.5D','پارالاکس','سینمایی']},
+ {id:'builtin-paper-collage',title:'Paper Cutout & Editorial Collage',category:'motion',description:'ترکیب کاغذبری، عکس، بافت چاپ، دست‌نوشته و عناصر گرافیکی با حس دست‌ساز.',skill:'از بافت‌های کاغذ، لبه‌های برش‌خورده، سایه‌های طبیعی، چاپ نیمه‌ناقص و حرکت‌های فیزیکی کوچک استفاده کن. زبان بصری در همه صحنه‌ها ثابت بماند.',prompt:'Create a handcrafted paper-cutout and editorial collage animation. Combine paper textures, cut shapes, archival-style images, handwritten marks and restrained graphic elements. Use believable paper shadows, tactile edges, slight imperfections and physical movement. Maintain consistent color, texture and scale across scenes. Avoid generic stock-template aesthetics. First provide visual references, storyboard, asset list, motion plan and original sound direction; wait for approval.',source:'https://www.blender.org/',tags:['کلاژ','کاغذ','Editorial']},
+ {id:'builtin-isometric',title:'Isometric Explainer',category:'motion',description:'نمایش شهر، ساختمان، سیستم‌ها و فرایندها با تصویرسازی ایزومتریک.',skill:'زاویه ایزومتریک و مقیاس اشیا را ثابت نگه دار. حرکت دوربین و ورود اجزا باید به درک روابط فضایی کمک کند.',prompt:'Create an isometric animated explainer. Build a coherent miniature world with consistent isometric angles, scale, lighting and object proportions. Reveal buildings, people, systems and process flows progressively. Use clear labels and purposeful camera moves. Keep the scene uncluttered and make cause-and-effect relationships visually obvious. Deliver concept, storyboard, visual kit and motion plan before coding.',source:'https://threejs.org/',tags:['ایزومتریک','شهر','سیستم']},
+ {id:'builtin-claymation',title:'Claymation Stop Motion',category:'stop',description:'انیمیشن خمیری با شخصیت‌ها و اشیای دست‌ساز و حس فیزیکی واقعی.',skill:'حرکت باید فریم‌به‌فریم باشد؛ بافت خمیر، اثر انگشت، تغییر شکل جزئی و نور ثابت حفظ شود. از tween بیش از حد نرم دوری کن. پیوستگی مدل‌ها و جهت نور را در تمام فریم‌ها کنترل کن.',prompt:'Create a handcrafted claymation stop-motion short. Design consistent clay characters, props and miniature sets. Plan the action frame by frame with tactile clay texture, subtle fingerprints, controlled imperfections, believable weight and physical contact. Avoid overly smooth digital tweening. Specify capture FPS, key poses, incremental movement, lighting continuity, camera lock and sound accents. Include an original playful music concept. Present the complete production plan before generating assets or code.',source:'https://github.com/charlielee/boats-animator',tags:['خمیر','Claymation','فریم‌به‌فریم']},
+ {id:'builtin-paper-stop',title:'Paper Cutout Stop Motion',category:'stop',description:'شخصیت‌ها و اجزای کاغذی که با جابه‌جایی فریم‌به‌فریم حرکت می‌کنند.',skill:'لبه‌های کاغذ، سایه تماس، ضخامت و حرکت قطعات را حفظ کن. برای هر فریم تغییر مکان و چرخش محدود و قابل‌ردیابی باشد.',prompt:'Create a paper cutout stop-motion animation. Use physical paper characters and layered cut shapes with visible paper grain, cut edges and contact shadows. Define the character construction, joints, scene layout and frame-by-frame movement. Preserve scale and lighting continuity. Use small intentional increments, occasional handmade imperfections and carefully timed holds. Provide a frame plan, storyboard, sound and original music direction before production.',source:'https://github.com/charlielee/boats-animator',tags:['کاغذ','Cutout','استاپ‌موشن']},
+ {id:'builtin-object-stop',title:'Object / LEGO Stop Motion',category:'stop',description:'حرکت اشیای واقعی، اسباب‌بازی یا لگو در یک صحنه ثابت و خلاقانه.',skill:'موقعیت اشیا، سایه‌ها و نور را بین فریم‌ها ثابت نگه دار. حرکت‌ها از قوانین فیزیکی پیروی کنند؛ جابه‌جایی‌ها کوچک و پیوسته باشند.',prompt:'Create an object-based stop-motion film using real objects or toy-like props. Keep the camera, lighting and background stable. Plan every movement as a sequence of small physical repositioning steps. Preserve object identity, scale, contact shadows and plausible weight. Include frame count, capture rate, key poses, transitions and synchronized foley. Use an original music bed that supports the action. Deliver storyboard and shot list first; wait for approval.',source:'https://github.com/charlielee/boats-animator',tags:['اشیا','LEGO','اسباب‌بازی']},
+ {id:'builtin-miniature',title:'Miniature Diorama Stop Motion',category:'stop',description:'دنیای مینیاتوری، ماکت، نورپردازی ماکرو و حرکت‌های ظریف دوربین.',skill:'مقیاس مینیاتوری را با عمق میدان، بافت، نور و جزئیات محیط القا کن. دوربین و فوکوس در طول برداشت‌ها کنترل شوند.',prompt:'Create a miniature-diorama stop-motion film. Design a tactile miniature environment with consistent scale, handcrafted props, detailed surfaces and controlled macro lighting. Use shallow depth of field only when it supports the story. Plan camera placement, focus, frame-by-frame object movement, continuity and practical sound effects. Make the world feel physically built rather than digitally generated. Present concept, set design, storyboard and audio kit before execution.',source:'https://github.com/charlielee/boats-animator',tags:['ماکت','Miniature','ماکرو']},
+ {id:'builtin-whiteboard',title:'Whiteboard Drawing Animation',category:'mixed',description:'روایت با طراحی تدریجی، نقاشی خطی و تبدیل تصویر به مفهوم.',skill:'مسیر ترسیم باید طبیعی باشد؛ دست یا ابزار طراحی باید با ترتیب خطوط هماهنگ باشد. از ظاهر کلیشه‌ای وایت‌بردی پرهیز کن.',prompt:'Create a refined whiteboard drawing animation. Reveal illustrations in a meaningful drawing order, with believable line construction and clear visual continuity. Use a consistent hand-drawn visual language, varied line weight and restrained color accents. Avoid generic corporate whiteboard clichés. Coordinate drawing timing with narration and sound. First provide the visual concept, drawing sequence, storyboard and audio plan for approval.',source:'',tags:['وایت‌برد','طراحی','آموزشی']},
+ {id:'builtin-mixed-media',title:'Mixed Media Stop Motion + Motion Graphics',category:'mixed',description:'ترکیب فریم‌های استاپ‌موشن با تایپوگرافی، نمودار و عناصر موشن‌گرافیک.',skill:'استاپ‌موشن باید حس فیزیکی خود را حفظ کند؛ عناصر گرافیکی دیجیتال مکمل روایت باشند و از سبک غالب جدا نیفتند.',prompt:'Create a mixed-media animation combining handcrafted stop-motion footage with restrained motion graphics. Keep physical objects tactile and frame-based while adding typography, labels, animated diagrams and transitions that feel integrated into the same art direction. Define which elements are physical and which are digital. Maintain consistent lighting, color, scale and rhythm. Provide a scene-by-scene storyboard and audio kit before implementation.',source:'',tags:['ترکیبی','Mixed Media','موشن']},
+];
+
+function openLibraryDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('مرورگر از IndexedDB پشتیبانی نمی‌کند.'));return;}
+  const req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE)){const s=db.createObjectStore(STORE,{keyPath:'id'});s.createIndex('category','category',{unique:false});}};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+async function dbGetAll(){return new Promise((resolve,reject)=>{const r=libraryDB.transaction(STORE,'readonly').objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+async function dbPut(item){const tx=libraryDB.transaction(STORE,'readwrite');tx.objectStore(STORE).put(item);await txDone(tx);}
+async function dbDelete(id){const tx=libraryDB.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);await txDone(tx);}
+async function initLibrary(){
+ try{
+  libraryDB=await openLibraryDB();
+  const existing=await dbGetAll();
+  // Seed defaults only once; deleting a built-in later will not cause it to reappear.
+  const seeded=localStorage.getItem('mps_library_seeded_v1');
+  if(!seeded){for(const item of starterItems) await dbPut({...item,createdAt:Date.now(),updatedAt:Date.now(),builtin:true});localStorage.setItem('mps_library_seeded_v1','yes');}
+  libraryItems=await dbGetAll();renderLibrary();
+  document.getElementById('dbStatus').textContent=`ذخیره‌سازی فعال است · ${libraryItems.length} مورد در IndexedDB`;
+ }catch(err){
+  document.getElementById('dbStatus').textContent='خطا در راه‌اندازی IndexedDB: '+err.message;
+  document.getElementById('dbStatus').style.color='var(--danger)';
+ }
+}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function categoryLabel(c){return c==='motion'?'موشن‌گرافیک':c==='stop'?'استاپ‌موشن':c==='mixed'?'ترکیبی و سایر':'شخصی';}
+function renderLibrary(){
+ const q=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
+ const f=document.getElementById('libraryFilter').value;
+ const list=libraryItems.filter(x=>(f==='all'||(f==='custom'?!x.builtin:x.category===f))&&[x.title,x.description,x.skill,x.prompt,x.source,(x.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));
+ const grid=document.getElementById('libraryGrid');grid.innerHTML='';
+ if(!list.length){grid.innerHTML='<div class="empty-state">موردی پیدا نشد. می‌توانی یک سبک یا پرامپت جدید اضافه کنی.</div>';return;}
+ list.sort((a,b)=>a.title.localeCompare(b.title,'fa'));
+ for(const item of list){
+  const card=document.createElement('article');card.className='prompt-card';
+  card.innerHTML=`<div class="card-meta"><span class="pill">${esc(categoryLabel(item.category))}</span>${item.builtin?'<span class="pill">پیش‌فرض</span>':'<span class="pill">شخصی</span>'}</div><h3>${esc(item.title)}</h3><p>${esc(item.description||'بدون توضیح')}</p><div class="card-meta">${(item.tags||[]).slice(0,5).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div><div class="card-actions"><button class="smallbtn" data-action="copy" data-id="${esc(item.id)}">کپی پرامپت</button><button class="smallbtn" data-action="use" data-id="${esc(item.id)}">استفاده در ویزارد</button><button class="smallbtn" data-action="edit" data-id="${esc(item.id)}">ویرایش</button><button class="smallbtn" data-action="delete" data-id="${esc(item.id)}">حذف</button></div>${item.source?`<a href="${esc(item.source)}" target="_blank" rel="noopener noreferrer" style="font-size:.8rem;color:var(--accent2);direction:ltr;overflow-wrap:anywhere">مشاهده منبع ↗</a>`:''}`;
+  grid.appendChild(card);
+ }
+ document.getElementById('dbStatus').textContent=`${list.length} مورد نمایش داده می‌شود · ${libraryItems.length} مورد ذخیره‌شده در IndexedDB`;
+}
+function showLibrary(){
+ document.getElementById('wizardView').classList.add('hidden');
+ document.getElementById('libraryView').classList.remove('hidden');
+ document.getElementById('tabWizard').classList.remove('active');
+ document.getElementById('tabLibrary').classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function showWizard(){
+ document.getElementById('libraryView').classList.add('hidden');
+ document.getElementById('wizardView').classList.remove('hidden');
+ document.getElementById('tabLibrary').classList.remove('active');
+ document.getElementById('tabWizard').classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('tabWizard').onclick=showWizard;
+document.getElementById('tabLibrary').onclick=showLibrary;
+document.getElementById('librarySearch').addEventListener('input',renderLibrary);
+document.getElementById('libraryFilter').addEventListener('change',renderLibrary);
+
+function editorOpen(item=null){
+ const box=document.getElementById('libraryEditor'),form=document.getElementById('libraryForm');
+ form.reset();form.elements.itemId.value=item?.id||'';
+ form.elements.itemTitle.value=item?.title||'';
+ form.elements.itemCategory.value=item?.category||'motion';
+ form.elements.itemDescription.value=item?.description||'';
+ form.elements.itemSkill.value=item?.skill||'';
+ form.elements.itemPrompt.value=item?.prompt||'';
+ form.elements.itemSource.value=item?.source||'';
+ form.elements.itemTags.value=(item?.tags||[]).join('، ');
+ document.getElementById('editorTitle').textContent=item?'ویرایش مورد':'افزودن مورد جدید';
+ box.classList.remove('hidden');box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editorClose(){document.getElementById('libraryEditor').classList.add('hidden');}
+document.getElementById('addLibraryItem').onclick=()=>editorOpen();
+document.getElementById('closeEditor').onclick=editorClose;
+document.getElementById('cancelEditor').onclick=editorClose;
+document.getElementById('libraryForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!libraryDB){alert('پایگاه داده در دسترس نیست.');return;}
+ const f=e.currentTarget,oldId=f.elements.itemId.value;
+ const old=oldId?libraryItems.find(x=>x.id===oldId):null;
+ const item={id:oldId||('custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),title:f.elements.itemTitle.value.trim(),category:f.elements.itemCategory.value,description:f.elements.itemDescription.value.trim(),skill:f.elements.itemSkill.value.trim(),prompt:f.elements.itemPrompt.value.trim(),source:f.elements.itemSource.value.trim(),tags:f.elements.itemTags.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),createdAt:old?.createdAt||Date.now(),updatedAt:Date.now(),builtin:old?.builtin||false};
+ try{await dbPut(item);libraryItems=await dbGetAll();renderLibrary();editorClose();}catch(err){alert('ذخیره انجام نشد: '+err.message);}
+});
+document.getElementById('libraryGrid').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const item=libraryItems.find(x=>x.id===b.dataset.id);if(!item)return;
+ if(b.dataset.action==='copy'){
+  try{await navigator.clipboard.writeText(item.prompt);alert('پرامپت کپی شد.');}
+  catch{const ta=document.createElement('textarea');ta.value=item.prompt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();alert('پرامپت کپی شد.');}
+ }
+ if(b.dataset.action==='use'){
+  showWizard();
+  const currentNotes=val('styleNotes'),currentSpecial=val('special');
+  const addition=`\\n\\n--- الگوی انتخاب‌شده از کتابخانه: ${item.title} ---\\n${item.skill?`Skill / دستورالعمل:\\n${item.skill}\\n\\n`:''}پرامپت سبک:\\n${item.prompt}`;
+  const target=document.querySelector('[name="special"]');
+  target.value=(currentSpecial+addition).trim();
+  if(item.category==='stop'&&!document.querySelector('[name="styles"][value="Stop-motion"]').checked)document.querySelector('[name="styles"][value="Stop-motion"]').checked=true;
+  if(item.category==='motion'&&item.title.toLowerCase().includes('data'))document.querySelector('[name="styles"][value="Data storytelling / Data animation"]').checked=true;
+  show(1);alert('الگو به دستور ویژه ویزارد اضافه شد. مشخصات پروژه را تکمیل کن و پرامپت نهایی را بساز.');
+ }
+ if(b.dataset.action==='edit')editorOpen(item);
+ if(b.dataset.action==='delete'){
+  if(!confirm(`«${item.title}» حذف شود؟ این کار از کتابخانه همین مرورگر حذفش می‌کند.`))return;
+  try{await dbDelete(item.id);libraryItems=await dbGetAll();renderLibrary();}catch(err){alert('حذف انجام نشد: '+err.message);}
+ }
+});
+initLibrary();
+
+show(0);
+</script>
+</body></html>
